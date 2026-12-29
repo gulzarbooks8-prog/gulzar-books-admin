@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,9 +19,22 @@ const newsreader = Newsreader({
   weight: ["500", "600", "700"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0A66A6",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   title: "Gulzar Books Admin",
   description: "Operations, Catalog, Inventory, Finance & Library Desk for Gulzar Books",
+  applicationName: "Gulzar Admin",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Gulzar Admin",
+  },
   icons: {
     icon: "/gulzar-mark.png",
     shortcut: "/gulzar-mark.png",
@@ -42,7 +56,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
-      <body className="min-h-full text-[#141414]">{children}</body>
+      <body className="min-h-full text-[#141414]">
+        {children}
+        <PwaInstallPrompt appName="Gulzar Admin" />
+      </body>
     </html>
   );
 }

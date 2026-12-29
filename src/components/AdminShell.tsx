@@ -67,41 +67,44 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 lg:p-5 gap-4 lg:gap-6">
-      {/* Mobile Header */}
-      <header className="lg:hidden sticky top-2 z-30 clay-surface px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-            className="clay-pill p-2 text-zinc-700"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-          <div className="flex items-center gap-2">
-            <img src="/gulzar-mark.png" alt="Gulzar Books" className="h-7 mix-blend-multiply" />
-            <span className="font-serif font-semibold text-base text-[#141414]">Gulzar Admin</span>
+    <div className="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 lg:p-5 gap-3 lg:gap-6 overflow-x-hidden">
+      {/* Mobile Top App Bar */}
+      <header className="lg:hidden sticky top-2 z-30 clay-surface px-4 py-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <img src="/gulzar-mark.png" alt="Gulzar Books" className="h-7 mix-blend-multiply" />
+          <div className="leading-none">
+            <div className="font-serif font-semibold text-base text-[#141414]">Gulzar Admin</div>
+            <div className="text-[9px] font-bold uppercase tracking-wider text-[#0A66A6]">
+              {roleId.replace("_", " ")}
+            </div>
           </div>
         </div>
         <Link
           href="/catalog/new"
-          className="clay-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
+          className="clay-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold shrink-0"
         >
           <PlusCircle className="w-4 h-4" />
           Add Book
         </Link>
       </header>
 
+      {/* Mobile Drawer Backdrop */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-xs"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
       {/* Clay Sidebar */}
       <aside
         className={`${
-          mobileOpen ? "fixed inset-y-3 left-3 z-40 w-72 flex" : "hidden"
+          mobileOpen ? "fixed inset-y-3 left-3 z-40 w-72 max-w-[85vw] flex bg-white" : "hidden"
         } lg:flex lg:fixed lg:top-4 lg:bottom-4 lg:left-4 lg:w-68 lg:z-30 clay-surface flex-col overflow-hidden`}
       >
         <div className="h-1.5 w-full bg-gradient-to-r from-[#FBB03B] via-[#7AC143] via-[#00AEEF] via-[#D91B5C] to-[#F15A24]" />
-        <div className="p-5 border-b border-zinc-100/80 hidden lg:flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="p-5 border-b border-zinc-100/80 flex items-center justify-between gap-3">
+          <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
             <img src="/gulzar-mark.png" alt="Gulzar Books" className="h-9 mix-blend-multiply" />
             <div className="leading-none">
               <div className="font-serif text-xl font-semibold text-[#141414]">Gulzar</div>
@@ -110,6 +113,14 @@ export function AdminShell({
               </div>
             </div>
           </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+            className="lg:hidden clay-pill p-1.5 text-zinc-500"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         <div className="p-4">
@@ -172,9 +183,50 @@ export function AdminShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-2 sm:p-4 lg:p-4 lg:pl-76 max-w-7xl w-full mx-auto">
+      <main className="flex-1 min-w-0 p-2 pb-24 sm:p-4 sm:pb-24 lg:p-4 lg:pb-4 lg:pl-76 max-w-7xl w-full mx-auto">
         {children}
       </main>
+
+      {/* Mobile Native-App Bottom Navigation Bar */}
+      <nav
+        aria-label="Admin Mobile Navigation"
+        className="lg:hidden fixed bottom-2 inset-x-2 z-40 rounded-2xl bg-white/95 backdrop-blur-lg border border-zinc-200/80 shadow-[0_-6px_28px_rgba(10,102,166,0.14)] grid grid-cols-5 h-16 px-1"
+      >
+        {[
+          { href: "/", label: "Home", Icon: LayoutDashboard, exact: true },
+          { href: "/catalog", label: "Catalog", Icon: BookOpen },
+          { href: "/orders", label: "Orders", Icon: ShoppingBag },
+          { href: "/cards", label: "Cards", Icon: CreditCard },
+        ].map(({ href, label, Icon, exact }) => {
+          const active = exact ? pathname === href : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                active ? "text-[#0A66A6]" : "text-zinc-500"
+              }`}
+            >
+              <div className={`p-1.5 rounded-xl transition ${active ? "bg-sky-100/80 text-[#0A66A6]" : ""}`}>
+                <Icon className="w-5 h-5" />
+              </div>
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+            mobileOpen ? "text-[#0A66A6]" : "text-zinc-500"
+          }`}
+        >
+          <div className={`p-1.5 rounded-xl ${mobileOpen ? "bg-sky-100/80 text-[#0A66A6]" : ""}`}>
+            <Menu className="w-5 h-5" />
+          </div>
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }
