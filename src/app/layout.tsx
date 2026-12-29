@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   description: "Operations, Catalog, Inventory, Finance & Library Desk for Gulzar Books",
   icons: {
     icon: "/gulzar-mark.png",
+    shortcut: "/gulzar-mark.png",
+    apple: "/gulzar-mark.png",
   },
   robots: {
     index: false,
