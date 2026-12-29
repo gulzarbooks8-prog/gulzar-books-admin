@@ -100,11 +100,11 @@ export default function AdminMarketingPage() {
             Manage campaigns, Buy 2 Get 1 Free offers, coupons, news, store events, and reader review moderation.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-0.5">
           <button
             type="button"
             onClick={() => setTab("promotions")}
-            className={`clay-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
+            className={`shrink-0 clay-pill px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
               tab === "promotions" ? "bg-sky-50 text-[#0A66A6]" : "text-zinc-600"
             }`}
           >
@@ -113,7 +113,7 @@ export default function AdminMarketingPage() {
           <button
             type="button"
             onClick={() => setTab("content")}
-            className={`clay-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
+            className={`shrink-0 clay-pill px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
               tab === "content" ? "bg-lime-50 text-[#4D7C0F]" : "text-zinc-600"
             }`}
           >
@@ -122,11 +122,11 @@ export default function AdminMarketingPage() {
           <button
             type="button"
             onClick={() => setTab("reviews")}
-            className={`clay-pill px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
+            className={`shrink-0 clay-pill px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 ${
               tab === "reviews" ? "bg-rose-50 text-[#D91B5C]" : "text-zinc-600"
             }`}
           >
-            <Star className="w-3.5 h-3.5" /> Reviews ({pendingReviews} pending)
+            <Star className="w-3.5 h-3.5" /> Reviews ({pendingReviews})
           </button>
         </div>
       </div>
@@ -175,11 +175,11 @@ export default function AdminMarketingPage() {
               placeholder="Short customer-facing description"
               className="clay-input w-full px-3.5 py-2.5 text-sm"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
                 value={discountType}
                 onChange={(e) => setDiscountType(e.target.value as typeof discountType)}
-                className="clay-input px-3 py-2.5 text-sm"
+                className="clay-input px-3 py-2.5 text-sm w-full"
               >
                 <option value="b2g1">Buy 2 Get 1 Free</option>
                 <option value="percentage">Percentage (%)</option>
@@ -190,7 +190,7 @@ export default function AdminMarketingPage() {
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
                 placeholder="Value"
-                className="clay-input px-3.5 py-2.5 text-sm"
+                className="clay-input px-3.5 py-2.5 text-sm w-full"
               />
             </div>
             <input
@@ -200,7 +200,7 @@ export default function AdminMarketingPage() {
               placeholder="Optional Coupon Code (e.g. GULZAR10)"
               className="clay-input w-full px-3.5 py-2.5 text-sm"
             />
-            <button type="submit" className="clay-btn-primary px-5 py-2.5 text-sm font-semibold">
+            <button type="submit" className="clay-btn-primary w-full sm:w-auto px-5 py-2.5 text-sm font-semibold">
               Launch Promotion
             </button>
           </form>

@@ -294,13 +294,13 @@ export default function AuthorsAndTaxonomiesPage() {
             </p>
           </div>
           {/* Segmented Type Selector */}
-          <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-100/80">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100/80 w-full sm:w-auto">
             {(["author", "publisher", "category", "collection"] as TaxKind[]).map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => setKind(k)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold truncate transition-all ${
                   kind === k
                     ? "bg-white text-[#0A66A6] shadow-sm"
                     : "text-zinc-600 hover:text-zinc-900"

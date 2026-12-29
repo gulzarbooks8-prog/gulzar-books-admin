@@ -132,7 +132,47 @@ export default async function AdminLibraryPage() {
             Student &amp; Reader Lending KYC ({(kycRows ?? []).length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile KYC Cards */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {(kycRows ?? []).length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No KYC submissions yet.</div>
+          ) : (
+            (kycRows ?? []).map((k) => {
+              const prof = k.profiles as unknown as { full_name: string; email: string } | null;
+              const statusTone =
+                k.status === "approved"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : k.status === "rejected"
+                    ? "bg-rose-50 text-rose-700"
+                    : "bg-amber-50 text-amber-800";
+              return (
+                <div key={`mk-${k.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-[#141414] truncate">{prof?.full_name || "Reader"}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{prof?.email}</div>
+                    </div>
+                    <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${statusTone}`}>{k.status}</span>
+                  </div>
+                  <div className="text-xs text-slate-600">
+                    {k.document_type.replace("_", " ")} · {k.document_number} · {k.requested_loan_days} days
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {k.front_asset_id && (
+                      <a href={`/api/library/kyc?assetId=${k.front_asset_id}`} target="_blank" className="px-2.5 py-1 rounded-lg bg-sky-50 text-[#0A66A6] text-xs font-semibold">View ID</a>
+                    )}
+                    {k.selfie_asset_id && (
+                      <a href={`/api/library/kyc?assetId=${k.selfie_asset_id}`} target="_blank" className="px-2.5 py-1 rounded-lg bg-rose-50 text-[#D91B5C] text-xs font-semibold">View Photo</a>
+                    )}
+                  </div>
+                  {k.status === "pending" && <KycReviewActions kycId={k.id} />}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -231,7 +271,31 @@ export default async function AdminLibraryPage() {
             Active Reservations &amp; Queue ({(reservations ?? []).length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Reservations */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {(reservations ?? []).length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No active reservations.</div>
+          ) : (
+            (reservations ?? []).map((r) => (
+              <div key={`mr-${r.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[#141414] truncate">{(r.profiles as { full_name: string } | null)?.full_name || "Member"}</div>
+                    <div className="text-xs text-slate-600 truncate">{(r.editions as { books?: { title: string } | null } | null)?.books?.title}</div>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-sky-50 text-[#0A66A6] text-[10px] font-bold capitalize">{r.status.replace(/_/g, " ")}</span>
+                </div>
+                {r.status === "ready_for_pickup" && r.copy_id ? (
+                  <ReservationCheckoutButton copyId={r.copy_id} userId={r.user_id} reservationId={r.id} />
+                ) : (
+                  <div className="text-xs text-slate-500">Queue #{r.queue_position}</div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -293,7 +357,27 @@ export default async function AdminLibraryPage() {
             Active Loans ({(loans ?? []).length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Active Loans */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {(loans ?? []).length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No active loans.</div>
+          ) : (
+            (loans ?? []).map((l) => {
+              const cp = l.library_copies as { barcode: string; editions?: { books?: { title: string } | null } | null } | null;
+              return (
+                <div key={`ml-${l.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+                  <div className="font-semibold text-sm text-[#141414]">{cp?.editions?.books?.title}</div>
+                  <div className="text-xs text-slate-500">
+                    <span className="font-mono">{cp?.barcode}</span> · {(l.profiles as { full_name: string } | null)?.full_name || "Member"} · Due {formatDateLocal(l.due_at)}
+                  </div>
+                  <LoanRowActions loanId={l.id} />
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -350,7 +434,35 @@ export default async function AdminLibraryPage() {
           </h2>
           <span className="text-xs font-semibold text-[#0A66A6]">Rs. 500 (Printed PVC + 3-Month Pass)</span>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Card Orders */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {(cardRequests ?? []).length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No printed library card requests yet.</div>
+          ) : (
+            (cardRequests ?? []).map((cr) => {
+              const prof = cr.profiles as unknown as { full_name: string | null } | null;
+              const card = cr.library_cards as unknown as { card_number: string } | null;
+              return (
+                <div key={`mcr-${cr.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-[#141414] truncate">{prof?.full_name || "Reader"}</div>
+                      <div className="text-xs font-mono text-[#0A66A6]">{card?.card_number ?? "—"}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-xs font-bold text-[#141414]">{formatMoney(cr.fee_minor, cr.currency || "PKR")}</div>
+                      <span className="text-[10px] font-bold uppercase text-amber-700">{cr.payment_status}</span>
+                    </div>
+                  </div>
+                  <div className="text-[11px] text-slate-500 capitalize">{cr.fulfillment_method} · {cr.contact_phone || "—"}</div>
+                  <CardRequestActions requestId={cr.id} paymentStatus={cr.payment_status} status={cr.status} />
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -435,7 +547,27 @@ export default async function AdminLibraryPage() {
             All Lending Copies ({(copies ?? []).length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Lending Copies */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {(copies ?? []).length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No physical lending copies registered yet.</div>
+          ) : (
+            (copies ?? []).map((c) => (
+              <div key={`mc-${c.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-mono text-xs font-bold text-[#0A66A6]">{c.barcode}</div>
+                  <div className="text-xs font-semibold text-[#141414] truncate">{(c.editions as { books?: { title: string } | null } | null)?.books?.title}</div>
+                  <div className="text-[11px] text-slate-500">{c.location}</div>
+                </div>
+                <span className="shrink-0 px-2.5 py-1 rounded-full bg-white text-slate-700 text-[11px] font-semibold capitalize shadow-2xs">
+                  {c.status.replace(/_/g, " ")}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>

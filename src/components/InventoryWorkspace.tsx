@@ -224,8 +224,85 @@ export function InventoryWorkspace({
         </div>
       </div>
 
-      {/* Stock Table */}
-      <div className="clay-surface overflow-hidden">
+      {/* Mobile Stacked Stock Cards (Zero horizontal scroll) */}
+      <div className="md:hidden space-y-3">
+        {filteredStock.length === 0 ? (
+          <div className="rounded-2xl bg-white p-8 text-center text-xs text-slate-500 shadow-xs">
+            No editions match the selected filter.
+          </div>
+        ) : (
+          filteredStock.map((row) => {
+            const available = row.on_hand - row.reserved;
+            const isOut = available <= 0;
+            const isLow = available > 0 && available <= row.low_stock_threshold;
+            return (
+              <div
+                key={`m-${row.edition_id}`}
+                className="rounded-2xl bg-white p-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.05)] space-y-3"
+              >
+                <div className="flex items-start gap-3">
+                  {row.cover_url ? (
+                    <img
+                      src={row.cover_url}
+                      alt={row.book_title}
+                      className="w-11 h-15 rounded-xl object-cover shadow-xs shrink-0 bg-slate-100"
+                    />
+                  ) : (
+                    <div className="w-11 h-15 rounded-xl bg-sky-50 flex items-center justify-center text-[10px] font-bold text-[#0A66A6] shrink-0">
+                      BOOK
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm text-[#141414] line-clamp-1">
+                      {row.book_title}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                        {formatEditionLabel(row.format)}
+                      </span>
+                      <span className="font-bold text-[#0A66A6]">
+                        {formatMoney(row.price_minor, row.currency || "PKR")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center text-xs">
+                  <div>
+                    <div className="text-[10px] text-slate-400">On Hand</div>
+                    <div className="font-bold text-[#141414]">{row.on_hand}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-400">Reserved</div>
+                    <div className="font-bold text-slate-600">{row.reserved}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-400">Available</div>
+                    <div
+                      className={`font-bold ${
+                        isOut ? "text-rose-600" : isLow ? "text-amber-600" : "text-emerald-700"
+                      }`}
+                    >
+                      {available}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-1">
+                  <InventoryAdjustForm
+                    editionId={row.edition_id}
+                    onHand={row.on_hand}
+                    reserved={row.reserved}
+                  />
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Stock Table */}
+      <div className="hidden md:block clay-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">

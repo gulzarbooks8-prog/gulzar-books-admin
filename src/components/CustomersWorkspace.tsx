@@ -225,13 +225,13 @@ export function CustomersWorkspace({ customers }: { customers: CustomerRecord[] 
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="clay-surface p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="clay-surface p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
           {[
             { key: "all", label: `All (${stats.total})` },
-            { key: "verified", label: `Email Verified (${stats.verified})` },
-            { key: "kyc_approved", label: `KYC Approved (${stats.kycApproved})` },
-            { key: "kyc_pending", label: `KYC Pending (${stats.kycPending})` },
+            { key: "verified", label: `Verified (${stats.verified})` },
+            { key: "kyc_approved", label: `KYC OK (${stats.kycApproved})` },
+            { key: "kyc_pending", label: `Pending (${stats.kycPending})` },
             { key: "kyc_none", label: "No KYC" },
           ].map((tab) => {
             const active = filter === tab.key;
@@ -240,7 +240,7 @@ export function CustomersWorkspace({ customers }: { customers: CustomerRecord[] 
                 key={tab.key}
                 type="button"
                 onClick={() => setFilter(tab.key as CustomerFilter)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                   active ? "clay-btn-primary text-white" : "clay-pill text-zinc-600 hover:text-zinc-900"
                 }`}
               >
@@ -262,8 +262,100 @@ export function CustomersWorkspace({ customers }: { customers: CustomerRecord[] 
         </div>
       </div>
 
-      {/* Customers Table */}
-      <div className="clay-surface overflow-hidden">
+      {/* Mobile Stacked Customer Cards (Zero horizontal scroll) */}
+      <div className="md:hidden space-y-3">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl bg-white p-8 text-center text-xs text-slate-500 shadow-xs">
+            No matching readers found.
+          </div>
+        ) : (
+          filtered.map((c) => {
+            const initials = (c.full_name || c.email || "R")
+              .split(" ")
+              .map((w) => w[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
+            const kycStatus = c.kyc?.status;
+            return (
+              <div
+                key={`mc-${c.id}`}
+                className="rounded-2xl bg-white p-4 shadow-[0_6px_18px_rgba(15,23,42,0.05)] space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  {c.avatar_asset_id ? (
+                    <img
+                      src={`/api/library/kyc?assetId=${c.avatar_asset_id}`}
+                      alt={c.full_name || "Reader"}
+                      className="w-11 h-11 rounded-full object-cover shadow-xs shrink-0 bg-slate-100"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0095D9] to-[#0A66A6] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                      {initials}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm text-[#141414] truncate">
+                      {c.full_name || "Unnamed Reader"}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">{c.email || "—"}</div>
+                    {c.phone && (
+                      <div className="text-[11px] text-slate-400 font-mono">{c.phone}</div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold ${
+                      c.is_verified ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {c.is_verified ? "Verified" : "Unverified"}
+                  </span>
+                  {kycStatus === "approved" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700">
+                      KYC Approved ({c.kyc?.requested_loan_days}d)
+                    </span>
+                  ) : kycStatus === "pending" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-50 text-amber-800">
+                      KYC Pending
+                    </span>
+                  ) : kycStatus === "rejected" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-rose-50 text-rose-700">
+                      KYC Rejected
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-500">
+                      No KYC
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                  <div className="text-slate-600">
+                    <span className="font-bold text-[#141414]">{c.order_count}</span> orders ·{" "}
+                    <span className="font-bold text-[#0A66A6]">
+                      {formatMoney(c.total_spent_minor, "PKR")}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(c)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 clay-btn-primary text-xs font-semibold shrink-0"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Profile
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Customers Table */}
+      <div className="hidden md:block clay-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">

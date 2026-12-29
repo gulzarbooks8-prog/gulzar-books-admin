@@ -128,13 +128,38 @@ export default async function AdminReportsPage() {
 
       {/* Collections by Currency */}
       <div className="clay-surface overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <h2 className="font-serif text-lg font-semibold text-zinc-900">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-zinc-100 flex items-center justify-between">
+          <h2 className="font-serif text-base sm:text-lg font-semibold text-zinc-900">
             Collections by Currency
           </h2>
-          <span className="text-xs text-zinc-500">Reporting base: {primaryCurrency}</span>
+          <span className="text-[11px] sm:text-xs text-zinc-500">Base: {primaryCurrency}</span>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Currency Cards */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {summary.map((row) => (
+            <div key={`mr-${row.currency}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-sm text-[#141414]">{row.currency}</span>
+                <span className="font-extrabold text-sm text-[#0A66A6]">
+                  Net {formatMoney(row.net, row.currency)}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs pt-1.5 border-t border-slate-200/70">
+                <div>
+                  <span className="text-[10px] text-slate-400 block">Gross</span>
+                  <span className="font-semibold text-[#141414]">{formatMoney(row.gross, row.currency)}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-400 block">Refunds</span>
+                  <span className="font-semibold text-[#D91B5C]">{formatMoney(row.refunds, row.currency)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -177,7 +202,7 @@ export default async function AdminReportsPage() {
           </p>
         </div>
 
-        <div className="clay-surface p-6 flex items-center justify-between gap-4">
+        <div className="clay-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-serif text-lg font-semibold text-zinc-900 flex items-center gap-2">
               <FileSpreadsheet className="w-5 h-5 text-[#65A30D]" />

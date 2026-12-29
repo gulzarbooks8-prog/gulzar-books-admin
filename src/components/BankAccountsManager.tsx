@@ -352,9 +352,9 @@ export function BankAccountsManager({
                   : "bg-slate-50 border-slate-200 opacity-70"
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-serif text-base font-bold text-[#0A66A6]">
                       {b.bank_name}
                     </span>
@@ -373,7 +373,7 @@ export function BankAccountsManager({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => toggleActive(b)}
@@ -400,19 +400,19 @@ export function BankAccountsManager({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-xl bg-slate-50 p-3 text-xs">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-slate-50 p-3 text-xs">
+                <div className="min-w-0">
                   <span className="text-zinc-400 block text-[10px]">Account #</span>
-                  <span className="font-mono font-bold text-zinc-900">{b.account_number}</span>
+                  <span className="font-mono font-bold text-zinc-900 break-all">{b.account_number}</span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-zinc-400 block text-[10px]">Branch Code &amp; Name</span>
                   <span className="font-medium text-zinc-800">
                     {b.branch_code ? `#${b.branch_code}` : "—"}{" "}
                     {b.branch_name ? `· ${b.branch_name}` : ""}
                   </span>
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2 min-w-0">
                   <span className="text-zinc-400 block text-[10px]">
                     IBAN (International Transaction)
                   </span>
@@ -420,15 +420,15 @@ export function BankAccountsManager({
                     {b.iban || "—"}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-zinc-400 block text-[10px]">SWIFT Code</span>
                   <span className="font-mono font-semibold text-zinc-800">
                     {b.swift_code || "—"}
                   </span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-zinc-400 block text-[10px]">Contact</span>
-                  <div className="text-zinc-700 truncate flex items-center gap-1">
+                  <div className="text-zinc-700 break-all flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     {b.contact_phone && (
                       <span className="inline-flex items-center gap-0.5 font-mono">
                         <Phone className="w-3 h-3 text-zinc-400" />

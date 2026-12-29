@@ -114,7 +114,72 @@ export default async function AdminFinancePage() {
             </h2>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Payment Attempts */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {attemptRows.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">
+              No payment attempts recorded yet.
+            </div>
+          ) : (
+            attemptRows.map((p) => {
+              const ord = p.orders as unknown as { reference: string; total_minor: number } | null;
+              const statusTone =
+                p.status === "collected"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : p.status === "failed" || p.status === "rejected"
+                    ? "bg-rose-50 text-rose-700"
+                    : "bg-amber-50 text-amber-800";
+              return (
+                <div key={`mp-${p.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-[#0A66A6] truncate">
+                        {ord?.reference ?? p.order_id}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {formatDateLocal(p.created_at)}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-extrabold text-[#141414]">
+                        {formatMoney(p.amount_minor, p.currency || "PKR")}
+                      </div>
+                      <span
+                        className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${statusTone}`}
+                      >
+                        {p.status.replace(/_/g, " ")}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="px-2 py-0.5 rounded-lg bg-white text-slate-700 capitalize font-semibold">
+                      {p.method.replace(/_/g, " ")}
+                    </span>
+                    {p.evidence_asset_id && (
+                      <a
+                        href={`/api/finance/evidence?assetId=${p.evidence_asset_id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 text-[#0A66A6] text-xs font-semibold"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        Receipt
+                      </a>
+                    )}
+                  </div>
+                  <FinanceActions
+                    attemptId={p.id}
+                    orderId={p.order_id}
+                    status={p.status}
+                    maxRefundMinor={p.amount_minor}
+                  />
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>
@@ -207,7 +272,29 @@ export default async function AdminFinancePage() {
             Settled Refunds ({refundRows.length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Settled Refunds */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {refundRows.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">No refunds issued.</div>
+          ) : (
+            refundRows.map((r) => (
+              <div key={`mr-${r.id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs text-[#D91B5C]">{r.reference}</span>
+                  <span className="font-bold text-sm text-[#141414]">
+                    {formatMoney(r.amount_minor, r.currency || "PKR")}
+                  </span>
+                </div>
+                <div className="text-xs text-[#0A66A6] font-semibold">
+                  {(r.orders as unknown as { reference: string } | null)?.reference}
+                </div>
+                <div className="text-[11px] text-slate-500">{r.reason}</div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>

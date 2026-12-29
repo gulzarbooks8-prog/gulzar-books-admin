@@ -111,32 +111,32 @@ export function StaffManager({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="clay-card p-4 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0095D9] to-[#0A66A6] text-white flex items-center justify-center shadow-md shrink-0">
-            <Users className="w-5 h-5" />
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="clay-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0095D9] to-[#0A66A6] text-white flex items-center justify-center shadow-md shrink-0">
+            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <div className="text-xs font-medium text-zinc-500">Total Staff</div>
-            <div className="text-2xl font-bold text-zinc-900">{initialStaff.length}</div>
-          </div>
-        </div>
-        <div className="clay-card p-4 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#84CC16] to-[#65A30D] text-white flex items-center justify-center shadow-md shrink-0">
-            <UserCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xs font-medium text-zinc-500">Active Accounts</div>
-            <div className="text-2xl font-bold text-zinc-900">{activeCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-zinc-500 truncate">Staff</div>
+            <div className="text-lg sm:text-2xl font-bold text-zinc-900">{initialStaff.length}</div>
           </div>
         </div>
-        <div className="clay-card p-4 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FB923C] to-[#F15A24] text-white flex items-center justify-center shadow-md shrink-0">
-            <Shield className="w-5 h-5" />
+        <div className="clay-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#84CC16] to-[#65A30D] text-white flex items-center justify-center shadow-md shrink-0">
+            <UserCheck className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <div className="text-xs font-medium text-zinc-500">Store Owners</div>
-            <div className="text-2xl font-bold text-zinc-900">{ownerCount}</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-zinc-500 truncate">Active</div>
+            <div className="text-lg sm:text-2xl font-bold text-zinc-900">{activeCount}</div>
+          </div>
+        </div>
+        <div className="clay-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#FB923C] to-[#F15A24] text-white flex items-center justify-center shadow-md shrink-0">
+            <Shield className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs font-medium text-zinc-500 truncate">Owners</div>
+            <div className="text-lg sm:text-2xl font-bold text-zinc-900">{ownerCount}</div>
           </div>
         </div>
       </div>
@@ -262,7 +262,74 @@ export function StaffManager({
             Authorized Staff Directory ({initialStaff.length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Staff Cards */}
+        <div className="md:hidden p-3.5 space-y-2.5">
+          {initialStaff.map((s) => {
+            const isSelf = s.user_id === currentUserId;
+            return (
+              <div key={`ms-${s.user_id}`} className="rounded-2xl bg-slate-50/80 p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[#141414] truncate">
+                      {s.full_name || "Staff Member"}{" "}
+                      {isSelf && (
+                        <span className="ml-1 px-2 py-0.5 rounded-full bg-sky-50 text-[#0A66A6] text-[10px] font-bold">
+                          You
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">{s.email || "—"}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      s.is_active ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                    }`}
+                  >
+                    {s.is_active ? "Active" : "Suspended"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  {isOwner && !isSelf ? (
+                    <select
+                      disabled={updatingId === s.user_id}
+                      value={s.role_id}
+                      onChange={(e) => updateStaff(s.user_id, { roleId: e.target.value })}
+                      className="px-2.5 py-1.5 clay-input text-xs bg-white font-semibold text-[#0A66A6]"
+                    >
+                      {roles.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-full bg-sky-50 text-[#0A66A6] text-xs font-semibold capitalize">
+                      {s.role_id.replace(/_/g, " ")}
+                    </span>
+                  )}
+
+                  {isOwner && !isSelf && (
+                    <button
+                      type="button"
+                      disabled={updatingId === s.user_id}
+                      onClick={() => updateStaff(s.user_id, { isActive: !s.is_active })}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                        s.is_active
+                          ? "bg-rose-50 text-rose-700"
+                          : "bg-[#65A30D] text-white"
+                      }`}
+                    >
+                      {s.is_active ? "Suspend" : "Reactivate"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-100">
               <tr>

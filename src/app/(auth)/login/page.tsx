@@ -66,8 +66,8 @@ export default function AdminLoginPage() {
         <div className="h-2 w-full bg-gradient-to-r from-[#FBB03B] via-[#7AC143] via-[#00AEEF] via-[#D91B5C] to-[#F15A24]" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Brand Showcase */}
-          <div className="lg:col-span-6 p-8 sm:p-10 bg-gradient-to-br from-[#071D36] via-[#0A4D82] to-[#0082C8] text-white flex flex-col justify-between gap-8 relative overflow-hidden">
+          {/* Left Brand Showcase (Desktop) */}
+          <div className="hidden lg:flex lg:col-span-6 p-8 sm:p-10 bg-gradient-to-br from-[#071D36] via-[#0A4D82] to-[#0082C8] text-white flex-col justify-between gap-8 relative overflow-hidden">
             <div className="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
 
             <div className="space-y-5 relative z-10">

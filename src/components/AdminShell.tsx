@@ -28,22 +28,22 @@ import {
 } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/catalog", label: "Catalog", icon: BookOpen },
-  { href: "/authors", label: "Authors & Taxonomies", icon: Users },
-  { href: "/inventory", label: "Inventory", icon: Boxes },
-  { href: "/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/finance", label: "Finance", icon: Landmark },
-  { href: "/library", label: "Lending Desk", icon: Library },
-  { href: "/cards", label: "Library Cards", icon: CreditCard },
-  { href: "/kyc", label: "KYC Verifications", icon: ShieldCheck },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/marketing", label: "Marketing & Content", icon: Megaphone },
-  { href: "/media", label: "Media Library", icon: ImageIcon },
-  { href: "/support", label: "Support", icon: LifeBuoy },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
-  { href: "/staff", label: "Admin Team", icon: UserCog },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard, gradient: "linear-gradient(135deg, #00AEEF, #0A66A6)" },
+  { href: "/catalog", label: "Catalog", shortLabel: "Catalog", icon: BookOpen, gradient: "linear-gradient(135deg, #0095D9, #0A66A6)" },
+  { href: "/authors", label: "Authors & Taxonomies", shortLabel: "Authors", icon: Users, gradient: "linear-gradient(135deg, #38BDF8, #0284C7)" },
+  { href: "/inventory", label: "Inventory", shortLabel: "Inventory", icon: Boxes, gradient: "linear-gradient(135deg, #FBB03B, #D97706)" },
+  { href: "/orders", label: "Orders", shortLabel: "Orders", icon: ShoppingBag, gradient: "linear-gradient(135deg, #0EA5E9, #1D4ED8)" },
+  { href: "/finance", label: "Finance", shortLabel: "Finance", icon: Landmark, gradient: "linear-gradient(135deg, #84CC16, #4D7C0F)" },
+  { href: "/library", label: "Lending Desk", shortLabel: "Lending", icon: Library, gradient: "linear-gradient(135deg, #65A30D, #4D7C0F)" },
+  { href: "/cards", label: "Library Cards", shortLabel: "Cards", icon: CreditCard, gradient: "linear-gradient(135deg, #06B6D4, #0A66A6)" },
+  { href: "/kyc", label: "KYC Verifications", shortLabel: "KYC", icon: ShieldCheck, gradient: "linear-gradient(135deg, #F43F5E, #D91B5C)" },
+  { href: "/customers", label: "Customers", shortLabel: "Customers", icon: Users, gradient: "linear-gradient(135deg, #EC4899, #D91B5C)" },
+  { href: "/marketing", label: "Marketing & Content", shortLabel: "Marketing", icon: Megaphone, gradient: "linear-gradient(135deg, #FB923C, #F15A24)" },
+  { href: "/media", label: "Media Library", shortLabel: "Media", icon: ImageIcon, gradient: "linear-gradient(135deg, #F59E0B, #F15A24)" },
+  { href: "/support", label: "Support", shortLabel: "Support", icon: LifeBuoy, gradient: "linear-gradient(135deg, #0095D9, #0A66A6)" },
+  { href: "/reports", label: "Reports", shortLabel: "Reports", icon: BarChart3, gradient: "linear-gradient(135deg, #84CC16, #65A30D)" },
+  { href: "/staff", label: "Admin Team", shortLabel: "Team", icon: UserCog, gradient: "linear-gradient(135deg, #E11D48, #9F1239)" },
+  { href: "/settings", label: "Settings", shortLabel: "Settings", icon: Settings, gradient: "linear-gradient(135deg, #64748B, #334155)" },
 ];
 
 export function AdminShell({
@@ -67,41 +67,130 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row p-2 sm:p-4 lg:p-5 gap-3 lg:gap-6 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F7FB] lg:bg-transparent flex flex-col lg:flex-row lg:p-5 gap-0 lg:gap-6 overflow-x-hidden">
       {/* Mobile Top App Bar */}
-      <header className="lg:hidden sticky top-2 z-30 clay-surface px-4 py-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <img src="/gulzar-mark.png" alt="Gulzar Books" className="h-7 mix-blend-multiply" />
-          <div className="leading-none">
-            <div className="font-serif font-semibold text-base text-[#141414]">Gulzar Admin</div>
-            <div className="text-[9px] font-bold uppercase tracking-wider text-[#0A66A6]">
-              {roleId.replace("_", " ")}
+      <header className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="h-1 w-full bg-gradient-to-r from-[#FBB03B] via-[#7AC143] via-[#00AEEF] via-[#D91B5C] to-[#F15A24]" />
+        <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <img src="/gulzar-mark.png" alt="Gulzar Books" className="h-8 mix-blend-multiply" />
+            <div className="leading-none">
+              <div className="font-serif font-bold text-base text-[#141414]">Gulzar Admin</div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-[#0A66A6]">
+                {roleId.replace("_", " ")}
+              </div>
+            </div>
+          </div>
+          <Link
+            href="/catalog/new"
+            className="clay-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold shrink-0"
+          >
+            <PlusCircle className="w-3.5 h-3.5" />
+            Add Book
+          </Link>
+        </div>
+      </header>
+
+      {/* Mobile Native App Bottom Sheet Launcher */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-end"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-[28px] bg-white shadow-[0_-18px_48px_rgba(15,23,42,0.22)] max-h-[86vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+              <div className="w-10 h-1 rounded-full bg-slate-300" />
+            </div>
+
+            <div className="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+              <div className="min-w-0">
+                <div className="font-semibold text-sm text-[#141414] truncate">{staffName}</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#D91B5C]">
+                  {roleId.replace("_", " ")}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <a
+                  href={process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-[#0A66A6]"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Store
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 grid grid-cols-3 gap-3 bg-[#F4F7FB]/60">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex flex-col items-center justify-center gap-2 rounded-2xl py-3 px-2 text-center border-0 outline-none transition active:scale-95 ${
+                      active
+                        ? "bg-sky-50 shadow-[6px_8px_18px_rgba(10,102,166,0.16),-4px_-4px_12px_rgba(255,255,255,0.95),inset_2px_2px_4px_rgba(255,255,255,0.95)]"
+                        : "bg-white shadow-[6px_8px_16px_rgba(15,23,42,0.06),-4px_-4px_10px_rgba(255,255,255,0.95),inset_2px_2px_4px_rgba(255,255,255,0.95)]"
+                    }`}
+                  >
+                    <span
+                      style={{
+                        width: 48,
+                        height: 48,
+                        minWidth: 48,
+                        minHeight: 48,
+                        background: item.gradient,
+                        boxShadow:
+                          "0 8px 16px rgba(15,23,42,0.16), inset 2px 2px 4px rgba(255,255,255,0.45), inset -2px -3px 6px rgba(0,0,0,0.18)",
+                      }}
+                      className="shrink-0 rounded-[16px] text-white flex items-center justify-center"
+                    >
+                      <Icon className="w-5 h-5" strokeWidth={2.2} />
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold leading-tight truncate w-full ${
+                        active ? "text-[#0A66A6]" : "text-[#141414]"
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="p-3.5 border-t border-slate-100 bg-slate-50/70 shrink-0">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#D91B5C]"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
             </div>
           </div>
         </div>
-        <Link
-          href="/catalog/new"
-          className="clay-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold shrink-0"
-        >
-          <PlusCircle className="w-4 h-4" />
-          Add Book
-        </Link>
-      </header>
-
-      {/* Mobile Drawer Backdrop */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-xs"
-          onClick={() => setMobileOpen(false)}
-        />
       )}
 
-      {/* Clay Sidebar */}
-      <aside
-        className={`${
-          mobileOpen ? "fixed inset-y-3 left-3 z-40 w-72 max-w-[85vw] flex bg-white" : "hidden"
-        } lg:flex lg:fixed lg:top-4 lg:bottom-4 lg:left-4 lg:w-68 lg:z-30 clay-surface flex-col overflow-hidden`}
-      >
+      {/* Desktop Fixed Clay Sidebar */}
+      <aside className="hidden lg:flex lg:fixed lg:top-4 lg:bottom-4 lg:left-4 lg:w-68 lg:z-30 clay-surface flex-col overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#FBB03B] via-[#7AC143] via-[#00AEEF] via-[#D91B5C] to-[#F15A24]" />
         <div className="p-5 border-b border-zinc-100/80 flex items-center justify-between gap-3">
           <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
@@ -183,7 +272,7 @@ export function AdminShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-2 pb-24 sm:p-4 sm:pb-24 lg:p-4 lg:pb-4 lg:pl-76 max-w-7xl w-full mx-auto">
+      <main className="flex-1 min-w-0 px-3.5 pt-4 pb-24 sm:p-5 sm:pb-24 lg:p-4 lg:pb-4 lg:pl-76 max-w-7xl w-full mx-auto">
         {children}
       </main>
 
